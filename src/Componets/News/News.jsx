@@ -3,6 +3,9 @@ import NewsItem from "../NewsItem/NewsItem";
 import Spinner from "../Spinner/Spinner";
 import PropTypes from "prop-types";
 import InfiniteScroll from "react-infinite-scroll-component";
+import { href, Link } from "react-router-dom";
+import slugify from "slugify";
+
 
 function News(props) {
   const [articles, setArticles] = useState([]);
@@ -13,10 +16,10 @@ function News(props) {
   const captalize = (string) => {
     return string.charAt(0).toUpperCase() + string.slice(1);
   };
-  document.title = `${captalize(props.category)} - NewsMonkey`;
+  document.title = `${captalize(props.setcategory)} - NewsMonkey`;
   const updatenews = async () => {
     props.setprogress(10);
-    const url = `https://newsapi.org/v2/top-headlines?country=${props.country}&category=${props.category}&apiKey=${props.ApiKey}&page=${page}&pagesize=${props.pagesize}`;
+    const url = `https://newsapi.org/v2/top-headlines?country=${props.country}&category=${props.setcategory}&apiKey=${props.ApiKey}&page=${page}&pagesize=${props.pagesize}`;
     setLoading(true);
     props.setprogress(30);
     let data = await fetch(url);
@@ -32,19 +35,21 @@ function News(props) {
   useEffect(() => {
     updatenews();
   }, []);
+
   const fetchMoreData = async () => {
-    const url = `https://newsapi.org/v2/top-headlines?country=${props.country}&category=${props.category}&apiKey=${props.ApiKey}&page=${page+1}&pagesize=${props.pagesize}`;
+    const url = `https://newsapi.org/v2/top-headlines?country=${props.country}&category=${props.setcategory}&apiKey=${props.ApiKey}&page=${page+1}&pagesize=${props.pagesize}`;
     setPage(page + 1);
     let data = await fetch(url);
     let dataparsed = await data.json();
     setArticles(articles.concat(dataparsed.articles));
     setTotalResults(dataparsed.totalResults);
   };
+
   return (
     <>
       <h3 className="text-center" style={{ margin: "35px 0px" , marginTop : '90px'}}>
         NewsMonkey - Top{" "}
-        <span className="text-danger">{captalize(props.category)}</span>{" "}
+        <span className="text-danger">{captalize(props.setcategory)}</span>{" "}
         Headlines
       </h3>
       {/* adding infinite scroll bar  */}
@@ -59,8 +64,25 @@ function News(props) {
         <div className="container">
           <div className="row">
             {articles.map((element, index) => {
+              const slug = slugify(element.title || `article-${index}` , {lower:true , strict: true})
               return (
-                <div className="col-md-4" /* key={index}*/ key={element.url}>
+                
+                <div className="col-md-4"  key={element.url}>
+                  
+                  <Link to={`/${props.setcategory}/${slug}` } 
+                    state={{ 
+                      article: {
+                        title: element.title,
+                        description: element.description,
+                        imageUrl: element.urlToImage,   
+                        newsUrl: element.url,
+                        author: element.author,
+                        date: element.publishedAt,
+                        source: element.source?.name
+                      } 
+                    }}
+                    className="text-decoration-none"
+                  >
                   <NewsItem
                     title={element.title ? element.title : ""}
                     description={element.description ? element.description : ""}
@@ -73,7 +95,9 @@ function News(props) {
                     author={element.author}
                     date={element.publishedAt}
                     source={element.source.name}
+                    
                   />
+                  </Link>
                 </div>
               );
             })}

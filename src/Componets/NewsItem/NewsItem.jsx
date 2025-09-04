@@ -1,3 +1,5 @@
+import slugify from "slugify";
+
 function NewsItem(props) {
   // destructuring methood to unpack values from props to use directly
   let { title, description, imageUrl, newsUrl, author, date, source } = props;
@@ -36,14 +38,6 @@ function NewsItem(props) {
               {new Date(date).toUTCString()}
             </small>
           </p>
-          <a
-            rel="norefrence"
-            href={newsUrl}
-            target="_blank"
-            className="btn btn-sm btn-dark"
-          >
-            Read More
-          </a>
         </div>
       </div>
     </div>
